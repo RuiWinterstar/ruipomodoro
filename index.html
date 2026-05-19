@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cozy Pomodoro</title>
+    <link rel="icon" href="timer ideas.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="theme-overlay" id="themeOverlay"></div>
+    <div class="container">
+        <!-- Sidebar Kiri -->
+        <aside class="sidebar">
+            <div class="sidebar-icon" onclick="toggleSettings()" title="Settings">⚙️</div>
+            <div class="sidebar-icon" onclick="toggleTheme()" title="Light/Dark Mode">🌓</div>
+            <div class="sidebar-icon" onclick="toggleStats()" title="Stats">📊</div>
+        </aside>
+
+        <!-- Main Window -->
+        <main class="main-window">
+            <div class="window-header">
+                <div class="window-btn"></div>
+                <div class="window-btn"></div>
+                <div class="window-btn"></div>
+                <div class="window-title">🍅 Pomodoro Timer</div>
+            </div>
+    
+            <!-- VIEW 1: TIMER -->
+            <div class="timer-container" id="timerView">
+                <div class="timer-label" id="timerLabel">Focus Time</div>
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div class="mode-indicator" id="modeIndicator">🍅 Focus Mode</div>
+                <div class="timer-controls">
+                    <button class="btn btn-start" id="startBtn" onclick="startTimer()">Start</button>
+                    <button class="btn btn-pause" id="pauseBtn" onclick="pauseTimer()" style="display:none;">Pause</button>
+                    <button class="btn btn-reset" onclick="resetTimer()">Reset</button>
+                </div>
+            </div>
+
+            <!-- VIEW 2: STATS -->
+            <div class="stats-panel" id="statsPanel" style="display: none;">
+                <h2 style="text-align: center; color: var(--pastel-magenta); margin-bottom: 20px; font-size: 24px;">📊 Your Progress</h2>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">🍅</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Pomodoros Today</div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <input type="number" id="sessionsInput" class="stat-edit-input" value="0" min="0">
+                            <span style="color:var(--text-light); font-weight:bold;">/</span>
+                            <input type="number" id="goalSessionsInput" class="stat-edit-input" value="4" min="1">
+                        </div>
+                        <div style="font-size:11px; color:var(--text-light); margin-top:4px;"></div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Total Focus Time</div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span id="totalTimeDisplay" style="font-size:18px; font-weight:bold; color:var(--pastel-magenta);">0h 0m</span>
+                            <button class="stat-edit-btn" onclick="addManualTime(25)">+25m</button>
+                            <button class="stat-edit-btn" onclick="addManualTime(5)">+5m</button>
+                            <button class="stat-edit-btn" style="background:var(--pastel-magenta); color:white;" onclick="resetTimeStat()">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-info" style="flex: 1;">
+                        <div class="stat-label">Goal Progress (menit)</div>
+                        <div class="progress-bar" style="margin-top: 10px; height: 15px; background: rgba(0,0,0,0.1); border-radius: 10px; overflow: hidden;">
+                            <div class="progress" id="dailyProgress" style="height: 100%; width: 0%; background: linear-gradient(90deg, var(--pastel-cyan) 0%, var(--pastel-magenta) 100%); transition: width 0.5s ease;"></div>
+                        </div>
+                        <div style="text-align: center; margin-top: 8px; font-weight: 600; color: var(--pastel-magenta);" id="progressPercent">0%</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Side Panel (Quotes + Music) -->
+        <aside class="side-panel">
+            <div class="combined-window">
+                <div class="quotes-section">
+                    <div class="quotes-header"><span>💭</span><span>Daily Motivation</span></div>
+                    <div class="quotes-content">
+                        <div class="quote-text" id="quoteText">"The only way to do great work is to love what you do."</div>
+                        <div class="quote-author" id="quoteAuthor">- Steve Jobs</div>
+                    </div>
+                    <button class="btn-new-quote" onclick="newQuote()">✨ New Quote</button>
+                </div>
+
+                <div class="music-window">
+                    <div class="music-header"><span>🎵</span><span>Lo-Fi Beats</span></div>
+                    <div class="music-player">
+                        <div class="now-playing">
+                            <div class="now-playing-label">Now Playing</div>
+                            <div class="now-playing-title" id="nowPlaying">Chill Study Beats</div>
+                        </div>
+                        <div class="music-controls">
+                            <button class="music-btn" onclick="previousTrack()">⏮</button>
+                            <button class="music-btn play" id="playMusicBtn" onclick="toggleMusic()">▶</button>
+                            <button class="music-btn" onclick="nextTrack()">⏭</button>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress" id="musicProgress"></div>
+                        </div>
+                        <div class="playlist" id="playlist"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- MODAL SETTINGS (Outside container) -->
+    <!-- MODAL SETTINGS -->
+    <div class="modal-backdrop" id="settingsBackdrop" onclick="toggleSettings()"></div>
+    <div class="settings-modal" id="settingsModal">
+        <button class="modal-close" onclick="toggleSettings()">✕</button>
+        <h3 style="text-align:center; color:var(--pastel-magenta); margin-bottom:15px;">⚙️ Pengaturan Timer</h3>
+        
+        <div class="setting-item">
+            <label>Focus Time (menit)</label>
+            <input type="number" id="focusTime" value="25" min="1" max="60">
+        </div>
+        <div class="setting-item">
+            <label>Rest Time (menit)</label>
+            <input type="number" id="restTime" value="5" min="1" max="30">
+        </div>
+        <div class="setting-item">
+            <label>Long Break (menit)</label>
+            <input type="number" id="longBreak" value="15" min="1" max="60">
+        </div>
+
+        <!-- TOMBOL BARU INI -->
+        <button class="btn-confirm" onclick="confirmSettings()">💾 Simpan & Terapkan</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
